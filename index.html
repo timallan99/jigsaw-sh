@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Calm Jigsaw Puzzle</title>
+
+  <!-- Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Friendly, highly legible rounded font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #F4F1EA;
+      --surface: #FFFFFF;
+      --surface-soft: #ECE7DC;
+      --ink: #223344;
+      --ink-muted: #556677;
+      --sage: #2E7D6B;
+      --sage-hover: #256859;
+      --sage-soft: #E2F1EC;
+      --amber: #D98A2B;
+      --amber-soft: #FDF1DF;
+      --coral: #D15840;
+      --coral-soft: #FCEAE6;
+      --border-soft: #D9D2C3;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Main non-scrolling iPad viewport shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+
+    /* Chunky, sensory-friendly iPad buttons */
+    .calm-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.96rem;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(34, 51, 68, 0.08);
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .calm-btn:active {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 1px 0 rgba(34, 51, 68, 0.08);
+    }
+
+    .calm-btn.active-toggle {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: #1D594B;
+    }
+
+    .calm-btn.primary-btn {
+      background: var(--sage);
+      border-color: #236355;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #1E5448;
+    }
+
+    .calm-btn.primary-btn:hover {
+      background: var(--sage-hover);
+    }
+
+    .calm-btn.amber-btn {
+      background: var(--amber);
+      border-color: #B8711D;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #9E5F16;
+    }
+
+    /* Direct 4 / 6 / 8 indicator pills inside the size toggle button */
+    .size-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .size-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .size-pill.active-step {
+      background: var(--sage);
+      color: #FFFFFF;
+    }
+
+    /* Workspace adapts cleanly between iPad landscape (side-by-side) and portrait (stacked) */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 10px 14px 14px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 820px) and (orientation: landscape), (min-width: 960px) {
+      .workspace {
+        flex-direction: row;
+        gap: 16px;
+        padding: 12px 18px 18px;
+      }
+    }
+
+    /* Board area */
+    .board-panel {
+      flex: 1 1 64%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #boardStageWrap {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #boardStage {
+      position: relative;
+      box-sizing: content-box;
+      background: #FCFBF8;
+      border: 4px solid #D5CEBF;
+      border-radius: 22px;
+      box-shadow: 0 10px 28px rgba(34, 51, 68, 0.10);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      touch-action: none;
+    }
+
+    #boardStage.wrong-board-shake {
+      animation: boardWrongShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      border-color: var(--coral);
+      box-shadow: 0 0 0 5px rgba(209, 88, 64, 0.22), 0 10px 28px rgba(34, 51, 68, 0.12);
+    }
+
+    #boardStage.correct-board-glow {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 5px rgba(46, 125, 107, 0.20), 0 10px 28px rgba(34, 51, 68, 0.12);
+    }
+
+    #boardCanvas, #celebrationCanvas {
+      display: block;
+      touch-action: none;
+    }
+
+    #celebrationCanvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* Piece Tray */
+    .tray-panel {
+      flex: 0 0 auto;
+      height: 33%;
+      min-height: 150px;
+      max-height: 245px;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.85);
+      border: 3px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 20px rgba(34, 51, 68, 0.06);
+      overflow: hidden;
+    }
+
+    @media (min-width: 820px) and (orientation: landscape), (min-width: 960px) {
+      .tray-panel {
+        flex: 0 0 34%;
+        max-width: 390px;
+        min-width: 260px;
+        height: auto;
+        max-height: none;
+      }
+    }
+
+    #trayGrid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 10px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 6px 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Individual piece tile in the tray */
+    .tray-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      border-radius: 18px;
+      border: 3px solid transparent;
+      background: #F7F4EC;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .tray-item:hover {
+      background: #EFEAE0;
+    }
+
+    .tray-item.selected-piece {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+      transform: scale(1.06);
+      box-shadow: 0 0 0 4px rgba(46, 125, 107, 0.22);
+    }
+
+    .tray-item.dragging-source {
+      opacity: 0.24;
+      transform: scale(0.94);
+    }
+
+    .tray-item.wrong-piece-shake {
+      animation: pieceWrongShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      border-color: var(--coral);
+      background: var(--coral-soft);
+    }
+
+    .tray-item canvas {
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(34, 51, 68, 0.18));
+    }
+
+    /* Floating piece under finger while dragging */
+    #dragLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      will-change: transform;
+      filter: drop-shadow(0 16px 22px rgba(34, 51, 68, 0.28));
+    }
+
+    .drag-ghost.ghost-wrong-shake {
+      animation: ghostWrongShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      filter: drop-shadow(0 0 12px rgba(209, 88, 64, 0.65));
+    }
+
+    /* Progress counter mini-pop */
+    #progressBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: #1D594B;
+      font-weight: 800;
+      font-size: 0.92rem;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    #progressBadge.badge-pop {
+      animation: badgePop 0.42s ease;
+      background: #CBEADF;
+    }
+
+    /* Completion banner docked smoothly at the bottom of the board so the finished picture stays visible */
+    #completionBanner {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: min(94%, 460px);
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--sage);
+      border-radius: 24px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 36px rgba(34, 51, 68, 0.22);
+      text-align: center;
+      animation: bannerRise 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Picture Picker Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(34, 51, 68, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 760px;
+      max-height: 88dvh;
+      background: var(--bg-page);
+      border: 3px solid var(--border-soft);
+      border-radius: 26px;
+      box-shadow: 0 22px 50px rgba(34, 51, 68, 0.26);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .pic-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 3px solid var(--border-soft);
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .pic-card:active {
+      transform: scale(0.98);
+    }
+
+    .pic-card.selected-pic {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+      box-shadow: 0 0 0 4px rgba(46, 125, 107, 0.20);
+    }
+
+    /* Gentle, clear keyframe animations */
+    @keyframes boardWrongShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-10px) rotate(-0.6deg); }
+      38% { transform: translateX(10px) rotate(0.6deg); }
+      58% { transform: translateX(-7px) rotate(-0.3deg); }
+      78% { transform: translateX(6px) rotate(0.3deg); }
+    }
+
+    @keyframes pieceWrongShake {
+      0%, 100% { transform: translateX(0); }
+      16% { transform: translateX(-11px) rotate(-4deg); }
+      34% { transform: translateX(11px) rotate(4deg); }
+      54% { transform: translateX(-8px) rotate(-2.5deg); }
+      74% { transform: translateX(7px) rotate(2deg); }
+    }
+
+    @keyframes ghostWrongShake {
+      0%, 100% { margin-left: 0; }
+      18% { margin-left: -14px; }
+      36% { margin-left: 14px; }
+      56% { margin-left: -10px; }
+      76% { margin-left: 10px; }
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes bannerRise {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 18px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top calm control bar -->
+    <header class="flex-shrink-0 px-3 sm:px-5 pt-2.5 pb-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white/85 border-2 border-[#D9D2C3] rounded-2xl px-3 py-2 shadow-sm">
+        <!-- Active picture title & progress -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-[#E2F1EC] text-[#2E7D6B] flex items-center justify-center flex-shrink-0" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.5 11h-1V7.5A2.5 2.5 0 0 0 16 5h-3.5V4a2 2 0 1 0-4 0v1H5a2.5 2.5 0 0 0-2.5 2.5V11h1a2 2 0 1 1 0 4h-1v3.5A2.5 2.5 0 0 0 5 21h3.5v-1a2 2 0 1 1 4 0v1H16a2.5 2.5 0 0 0 2.5-2.5V15h1a2 2 0 1 0 0-4Z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="currentPicTitle" class="text-base sm:text-lg font-extrabold text-[#223344] truncate leading-tight">
+              Jungle Friends
+            </h1>
+            <div class="mt-0.5 flex items-center gap-2">
+              <span id="progressBadge">0 of 4 placed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary action buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnPictures" type="button" class="calm-btn" aria-label="Choose a picture">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="m21 15-5-5L5 21"/>
+            </svg>
+            <span>Pictures</span>
+          </button>
+
+          <!-- Direct one-tap size toggle: 4 -> 6 -> 8 -->
+          <button id="btnSize" type="button" class="calm-btn" aria-label="Toggle number of pieces between 4, 6, and 8">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Pieces</span>
+            <span class="size-pills" aria-hidden="true">
+              <span class="size-pill active-step" data-step="4">4</span>
+              <span class="size-pill" data-step="6">6</span>
+              <span class="size-pill" data-step="8">8</span>
+            </span>
+          </button>
+
+          <button id="btnHint" type="button" class="calm-btn active-toggle" aria-pressed="true" aria-label="Toggle picture hint">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span id="hintBtnLabel">Hint: On</span>
+          </button>
+
+          <button id="btnSound" type="button" class="calm-btn active-toggle" aria-pressed="true" aria-label="Toggle sound effects">
+            <svg id="soundIconOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="soundIconOff" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+            <span id="soundBtnLabel">Sound</span>
+          </button>
+
+          <button id="btnRestart" type="button" class="calm-btn" aria-label="Restart current puzzle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span class="hidden sm:inline">Restart</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main puzzle workspace -->
+    <main class="workspace">
+      <!-- Puzzle Board -->
+      <section class="board-panel" aria-label="Jigsaw Puzzle Board">
+        <div id="boardStageWrap">
+          <div id="boardStage">
+            <canvas id="boardCanvas"></canvas>
+            <canvas id="celebrationCanvas"></canvas>
+
+            <!-- Gentle Completion Banner -->
+            <div id="completionBanner" class="hidden" role="status" aria-live="polite">
+              <div class="text-2xl sm:text-3xl font-extrabold text-[#1D594B] mb-1">
+                Well Done!
+              </div>
+              <p class="text-sm sm:text-base font-bold text-[#556677] mb-3.5">
+                You finished the whole picture!
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <button id="btnPlayAgain" type="button" class="calm-btn primary-btn px-5 text-base">
+                  Play Again
+                </button>
+                <button id="btnNextPicture" type="button" class="calm-btn amber-btn px-5 text-base">
+                  Next Picture
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Loose Pieces Tray -->
+      <aside class="tray-panel" aria-label="Puzzle Pieces Tray">
+        <div class="flex items-center justify-between gap-2 pb-1.5 px-1 border-b border-[#E7E1D3]">
+          <span class="text-sm sm:text-base font-extrabold text-[#223344]">Pieces</span>
+          <span id="helperText" class="text-xs sm:text-sm font-bold text-[#556677] truncate">
+            Drag a piece or tap to place
+          </span>
+        </div>
+        <div id="trayGrid"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Layer for floating dragged piece -->
+  <div id="dragLayer" aria-hidden="true"></div>
+
+  <!-- Picture Picker Modal -->
+  <div id="pictureModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="picModalTitle">
+    <div class="modal-card">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 bg-white border-b-2 border-[#E3DDD0]">
+        <div>
+          <h2 id="picModalTitle" class="text-xl font-extrabold text-[#223344]">Choose a Picture</h2>
+          <p class="text-sm font-semibold text-[#556677]">
+            Loads <code class="px-1.5 py-0.5 bg-[#ECE7DC] rounded text-[#223344]">picture1.jpg</code>,
+            <code class="px-1.5 py-0.5 bg-[#ECE7DC] rounded text-[#223344]">picture2.jpg</code>, and
+            <code class="px-1.5 py-0.5 bg-[#ECE7DC] rounded text-[#223344]">picture3.jpg</code> from this folder.
+          </p>
+        </div>
+        <button id="btnClosePicModal" type="button" class="calm-btn" aria-label="Close picture menu">
+          Close
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <div id="pictureGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+        <!-- Easy iPad photo upload for testing or adding extra pictures on the fly -->
+        <div class="mt-5 pt-4 border-t-2 border-[#E3DDD0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <p class="text-sm font-semibold text-[#556677]">
+            Want to try other photos right now? Add them straight from your iPad library:
+          </p>
+          <label class="calm-btn primary-btn flex-shrink-0 cursor-pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+            <span>Add Photos from iPad</span>
+            <input id="photoUploadInput" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       PICTURE BANK CONFIGURATION
+       Place picture1.jpg, picture2.jpg, and picture3.jpg in the same folder as
+       this index.html file (or update the filenames and titles below).
+       If a file is not found yet, a calm built-in illustration is shown instead.
+       ========================================================================= */
+    const PICTURE_BANK = [
+      {
+        id: 'pic-1',
+        title: 'Jungle Friends',
+        filename: 'picture1.jpg',
+        src: './picture1.jpg',
+        fallbackKey: 'jungle'
+      },
+      {
+        id: 'pic-2',
+        title: 'Red Steam Train',
+        filename: 'picture2.jpg',
+        src: './picture2.jpg',
+        fallbackKey: 'train'
+      },
+      {
+        id: 'pic-3',
+        title: 'Sunny Lighthouse',
+        filename: 'picture3.jpg',
+        src: './picture3.jpg',
+        fallbackKey: 'lighthouse'
+      }
+    ];
+
+    const PIECE_SIZES = [4, 6, 8];
+
+    // Adapts grid shape for portrait vs landscape photos so pieces remain chunky
+    function getGridForBoard(pieceCount, boardW, boardH) {
+      const isPortrait = boardH > boardW * 1.05;
+      if (pieceCount === 6) {
+        return isPortrait ? { cols: 2, rows: 3 } : { cols: 3, rows: 2 };
+      }
+      if (pieceCount === 8) {
+        return isPortrait ? { cols: 2, rows: 4 } : { cols: 4, rows: 2 };
+      }
+      return { cols: 2, rows: 2 };
+    }
+
+    /* =========================================================================
+       BUILT-IN CALM SVG PLACEHOLDER ILLUSTRATIONS
+       Shown automatically whenever picture1.jpg / picture2.jpg / picture3.jpg
+       are not yet present in the folder.
+       ========================================================================= */
+    function svgToDataUrl(svgString) {
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgString.trim());
+    }
+
+    const FALLBACK_SVGS = {
+      jungle: svgToDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8FD3F4"/>
+              <stop offset="100%" stop-color="#E0F5FF"/>
+            </linearGradient>
+            <linearGradient id="grass1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#76C06C"/>
+              <stop offset="100%" stop-color="#4A9446"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#sky1)"/>
+          <circle cx="670" cy="110" r="56" fill="#FFD66B"/>
+          <g fill="#FFFFFF" opacity="0.9">
+            <ellipse cx="180" cy="105" rx="68" ry="28"/>
+            <ellipse cx="220" cy="95" rx="45" ry="24"/>
+            <ellipse cx="430" cy="135" rx="54" ry="22"/>
+          </g>
+          <path d="M0 370 Q200 320 400 365 T800 355 L800 600 L0 600 Z" fill="url(#grass1)"/>
+          <!-- Palm trees -->
+          <path d="M90 420 Q110 290 125 180" stroke="#8E6240" stroke-width="24" stroke-linecap="round" fill="none"/>
+          <g fill="#3E8E41">
+            <ellipse cx="75" cy="175" rx="62" ry="20" transform="rotate(-20 75 175)"/>
+            <ellipse cx="170" cy="178" rx="62" ry="20" transform="rotate(22 170 178)"/>
+            <ellipse cx="122" cy="148" rx="55" ry="18" transform="rotate(-5 122 148)"/>
+          </g>
+          <path d="M715 430 Q695 310 675 215" stroke="#8E6240" stroke-width="22" stroke-linecap="round" fill="none"/>
+          <g fill="#3E8E41">
+            <ellipse cx="628" cy="215" rx="56" ry="18" transform="rotate(-18 628 215)"/>
+            <ellipse cx="722" cy="212" rx="56" ry="18" transform="rotate(20 722 212)"/>
+          </g>
+          <!-- Cheerful Purple Hippo -->
+          <g transform="translate(275, 375)">
+            <ellipse cx="0" cy="105" rx="95" ry="20" fill="#3B7A38" opacity="0.35"/>
+            <rect x="-58" y="45" width="34" height="58" rx="16" fill="#8C6BB1"/>
+            <rect x="22" y="45" width="34" height="58" rx="16" fill="#8C6BB1"/>
+            <ellipse cx="0" cy="10" rx="88" ry="74" fill="#9E7CC1"/>
+            <ellipse cx="0" cy="20" rx="56" ry="46" fill="#C2A6DF"/>
+            <circle cx="-46" cy="-76" r="18" fill="#8C6BB1"/>
+            <circle cx="46" cy="-76" r="18" fill="#8C6BB1"/>
+            <circle cx="-46" cy="-76" r="10" fill="#E3A5C7"/>
+            <circle cx="46" cy="-76" r="10" fill="#E3A5C7"/>
+            <ellipse cx="0" cy="-42" rx="64" ry="52" fill="#9E7CC1"/>
+            <ellipse cx="0" cy="-18" rx="56" ry="34" fill="#B694D8"/>
+            <circle cx="-22" cy="-54" r="9" fill="#FFFFFF"/>
+            <circle cx="22" cy="-54" r="9" fill="#FFFFFF"/>
+            <circle cx="-20" cy="-54" r="4.5" fill="#223344"/>
+            <circle cx="24" cy="-54" r="4.5" fill="#223344"/>
+            <ellipse cx="-18" cy="-24" rx="6" ry="8" fill="#6F4F94"/>
+            <ellipse cx="18" cy="-24" rx="6" ry="8" fill="#6F4F94"/>
+            <path d="M-24 -6 Q0 14 24 -6" stroke="#533873" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <ellipse cx="-82" cy="-10" rx="22" ry="14" transform="rotate(-35 -82 -10)" fill="#9E7CC1"/>
+            <ellipse cx="82" cy="-10" rx="22" ry="14" transform="rotate(35 82 -10)" fill="#9E7CC1"/>
+          </g>
+          <!-- Happy Tan Dog -->
+          <g transform="translate(525, 400)">
+            <ellipse cx="0" cy="86" rx="74" ry="16" fill="#3B7A38" opacity="0.35"/>
+            <path d="M55 24 Q92 -10 82 -34" stroke="#D99B52" stroke-width="14" stroke-linecap="round" fill="none"/>
+            <rect x="-42" y="34" width="24" height="50" rx="12" fill="#C98A42"/>
+            <rect x="18" y="34" width="24" height="50" rx="12" fill="#C98A42"/>
+            <ellipse cx="0" cy="10" rx="54" ry="52" fill="#E3A85E"/>
+            <ellipse cx="0" cy="18" rx="34" ry="34" fill="#F8DFB8"/>
+            <ellipse cx="-48" cy="-42" rx="18" ry="38" transform="rotate(18 -48 -42)" fill="#A66B2C"/>
+            <ellipse cx="48" cy="-42" rx="18" ry="38" transform="rotate(-18 48 -42)" fill="#A66B2C"/>
+            <circle cx="0" cy="-46" r="46" fill="#E3A85E"/>
+            <ellipse cx="0" cy="-32" rx="28" ry="22" fill="#F8DFB8"/>
+            <circle cx="-16" cy="-54" r="7.5" fill="#FFFFFF"/>
+            <circle cx="16" cy="-54" r="7.5" fill="#FFFFFF"/>
+            <circle cx="-15" cy="-54" r="4" fill="#223344"/>
+            <circle cx="17" cy="-54" r="4" fill="#223344"/>
+            <ellipse cx="0" cy="-38" rx="11" ry="8" fill="#3A2A1E"/>
+            <path d="M-16 -22 Q0 -8 16 -22" stroke="#3A2A1E" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <rect x="-32" y="-6" width="64" height="12" rx="6" fill="#D94B43"/>
+            <circle cx="0" cy="8" r="7" fill="#FFD15C"/>
+          </g>
+          <!-- Cheerful Jungle Flowers -->
+          <g transform="translate(135, 515)">
+            <circle cx="0" cy="-14" r="10" fill="#FF8DA1"/>
+            <circle cx="14" cy="0" r="10" fill="#FF8DA1"/>
+            <circle cx="0" cy="14" r="10" fill="#FF8DA1"/>
+            <circle cx="-14" cy="0" r="10" fill="#FF8DA1"/>
+            <circle cx="0" cy="0" r="9" fill="#FFD452"/>
+          </g>
+          <g transform="translate(670, 520)">
+            <circle cx="0" cy="-14" r="10" fill="#FFD452"/>
+            <circle cx="14" cy="0" r="10" fill="#FFD452"/>
+            <circle cx="0" cy="14" r="10" fill="#FFD452"/>
+            <circle cx="-14" cy="0" r="10" fill="#FFD452"/>
+            <circle cx="0" cy="0" r="9" fill="#F27D52"/>
+          </g>
+        </svg>
+      `),
+
+      train: svgToDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#87C7EB"/>
+              <stop offset="100%" stop-color="#E7F6FE"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#sky2)"/>
+          <circle cx="120" cy="105" r="48" fill="#FFD966"/>
+          <!-- Hills -->
+          <path d="M0 370 Q190 250 380 350 T800 330 L800 600 L0 600 Z" fill="#89C27B"/>
+          <path d="M0 440 Q260 360 520 435 T800 415 L800 600 L0 600 Z" fill="#63A359"/>
+          <!-- Stone Bridge -->
+          <rect x="0" y="425" width="800" height="175" fill="#B9A996"/>
+          <rect x="0" y="415" width="800" height="16" fill="#8F7F6E"/>
+          <path d="M70 600 L70 505 A75 75 0 0 1 220 505 L220 600 Z" fill="#5D9AC2"/>
+          <path d="M325 600 L325 505 A75 75 0 0 1 475 505 L475 600 Z" fill="#5D9AC2"/>
+          <path d="M580 600 L580 505 A75 75 0 0 1 730 505 L730 600 Z" fill="#5D9AC2"/>
+          <!-- Fluffy Steam Puffs -->
+          <g fill="#FFFFFF" opacity="0.94">
+            <circle cx="245" cy="195" r="24"/>
+            <circle cx="285" cy="165" r="32"/>
+            <circle cx="342" cy="145" r="40"/>
+            <circle cx="408" cy="135" r="36"/>
+            <circle cx="470" cy="128" r="28"/>
+          </g>
+          <!-- Red Steam Locomotive -->
+          <g transform="translate(155, 225)">
+            <rect x="52" y="12" width="32" height="58" rx="6" fill="#324150"/>
+            <rect x="44" y="4" width="48" height="16" rx="6" fill="#22303C"/>
+            <rect x="28" y="64" width="195" height="84" rx="16" fill="#D4433B"/>
+            <rect x="28" y="64" width="22" height="84" rx="8" fill="#324150"/>
+            <rect x="195" y="16" width="128" height="132" rx="12" fill="#C43730"/>
+            <rect x="182" y="8" width="154" height="18" rx="9" fill="#324150"/>
+            <rect x="220" y="38" width="76" height="52" rx="10" fill="#BFE7FA" stroke="#F4C542" stroke-width="6"/>
+            <rect x="18" y="138" width="325" height="22" rx="8" fill="#2B3945"/>
+            <rect x="78" y="96" width="110" height="14" rx="7" fill="#F4C542"/>
+            <polygon points="18,160 -18,176 18,176" fill="#F4C542"/>
+            <!-- Wheels -->
+            <g fill="#2B3945" stroke="#F4C542" stroke-width="7">
+              <circle cx="68" cy="166" r="26"/>
+              <circle cx="145" cy="166" r="26"/>
+              <circle cx="242" cy="162" r="32"/>
+              <circle cx="308" cy="168" r="22"/>
+            </g>
+            <!-- Carriage -->
+            <rect x="342" y="142" width="30" height="10" fill="#2B3945"/>
+            <rect x="366" y="42" width="190" height="108" rx="12" fill="#3D7EA6"/>
+            <rect x="358" y="32" width="206" height="18" rx="9" fill="#2B3945"/>
+            <rect x="390" y="64" width="54" height="44" rx="8" fill="#E8F6FF"/>
+            <rect x="474" y="64" width="54" height="44" rx="8" fill="#E8F6FF"/>
+            <rect x="366" y="122" width="190" height="12" fill="#F4C542"/>
+            <g fill="#2B3945" stroke="#E5E9EC" stroke-width="6">
+              <circle cx="412" cy="166" r="24"/>
+              <circle cx="512" cy="166" r="24"/>
+            </g>
+          </g>
+        </svg>
+      `),
+
+      lighthouse: svgToDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#76BCE8"/>
+              <stop offset="70%" stop-color="#D7EFFC"/>
+              <stop offset="100%" stop-color="#FCEBC7"/>
+            </linearGradient>
+            <linearGradient id="sea3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3B8AC4"/>
+              <stop offset="100%" stop-color="#246394"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#sky3)"/>
+          <circle cx="620" cy="128" r="54" fill="#FFD45B"/>
+          <g fill="#FFFFFF" opacity="0.92">
+            <ellipse cx="185" cy="112" rx="64" ry="24"/>
+            <ellipse cx="225" cy="100" rx="44" ry="20"/>
+            <ellipse cx="450" cy="96" rx="52" ry="20"/>
+          </g>
+          <!-- Calm Ocean -->
+          <rect x="0" y="385" width="800" height="215" fill="url(#sea3)"/>
+          <g stroke="#8FD0F4" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.65">
+            <path d="M50 445 Q90 432 130 445 T210 445"/>
+            <path d="M460 470 Q510 455 560 470 T660 470"/>
+            <path d="M220 525 Q275 510 330 525 T440 525"/>
+            <path d="M550 548 Q605 533 660 548 T760 548"/>
+          </g>
+          <!-- Rocky Island -->
+          <path d="M45 435 Q120 330 265 345 Q350 355 390 435 Z" fill="#6F8C58"/>
+          <path d="M30 435 Q120 385 250 398 Q340 405 405 435 Z" fill="#8C8375"/>
+          <!-- Red & White Striped Lighthouse -->
+          <g transform="translate(150, 96)">
+            <polygon points="48,96 112,96 130,275 30,275" fill="#FFFFFF"/>
+            <polygon points="43,142 117,142 122,188 38,188" fill="#D4483B"/>
+            <polygon points="34,228 126,228 130,275 30,275" fill="#D4483B"/>
+            <rect x="38" y="84" width="84" height="16" rx="6" fill="#2A3B4C"/>
+            <rect x="52" y="42" width="56" height="44" rx="6" fill="#FFE680" stroke="#2A3B4C" stroke-width="6"/>
+            <polygon points="42,44 80,6 118,44" fill="#D4483B"/>
+            <circle cx="80" cy="6" r="7" fill="#2A3B4C"/>
+            <rect x="66" y="232" width="28" height="43" rx="12" fill="#2A3B4C"/>
+            <circle cx="80" cy="120" r="10" fill="#2A3B4C"/>
+            <!-- Cottage next to lighthouse -->
+            <rect x="122" y="208" width="96" height="67" rx="6" fill="#FAF6EE"/>
+            <polygon points="114,210 170,168 226,210" fill="#D4483B"/>
+            <rect x="158" y="232" width="26" height="43" rx="5" fill="#3D7EA6"/>
+            <rect x="132" y="226" width="18" height="18" rx="3" fill="#9BD3F2"/>
+            <rect x="190" y="226" width="18" height="18" rx="3" fill="#9BD3F2"/>
+          </g>
+          <!-- Cheerful Sailboat -->
+          <g transform="translate(530, 315)">
+            <rect x="56" y="-25" width="8" height="145" fill="#5D4430"/>
+            <polygon points="64,-18 148,96 64,96" fill="#FFFFFF"/>
+            <polygon points="56,-6 -10,96 56,96" fill="#FFD15C"/>
+            <path d="M-24 106 L156 106 L132 146 L2 146 Z" fill="#D4483B"/>
+            <rect x="-12" y="114" width="156" height="10" fill="#FFFFFF"/>
+          </g>
+        </svg>
+      `)
+    };
+
+    /* =========================================================================
+       APPLICATION STATE & DOM REFERENCES
+       ========================================================================= */
+    const state = {
+      pictures: [],
+      currentPictureIndex: 0,
+      pieceCount: 4,
+      cols: 2,
+      rows: 2,
+      hintEnabled: true,
+      soundEnabled: true,
+      pieces: [],
+      selectedPieceId: null,
+      boardW: 600,
+      boardH: 450,
+      boardImageCanvas: null,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      isCompleted: false,
+      completionFade: 0,
+      rewardBursts: [],
+      wrongRipple: null,
+      floatingStars: [],
+      animFrameId: null,
+      drag: null
+    };
+
+    const els = {
+      currentPicTitle: document.getElementById('currentPicTitle'),
+      progressBadge: document.getElementById('progressBadge'),
+      boardStageWrap: document.getElementById('boardStageWrap'),
+      boardStage: document.getElementById('boardStage'),
+      boardCanvas: document.getElementById('boardCanvas'),
+      celebrationCanvas: document.getElementById('celebrationCanvas'),
+      completionBanner: document.getElementById('completionBanner'),
+      trayGrid: document.getElementById('trayGrid'),
+      helperText: document.getElementById('helperText'),
+      dragLayer: document.getElementById('dragLayer'),
+      btnPictures: document.getElementById('btnPictures'),
+      btnSize: document.getElementById('btnSize'),
+      btnHint: document.getElementById('btnHint'),
+      hintBtnLabel: document.getElementById('hintBtnLabel'),
+      btnSound: document.getElementById('btnSound'),
+      soundBtnLabel: document.getElementById('soundBtnLabel'),
+      soundIconOn: document.getElementById('soundIconOn'),
+      soundIconOff: document.getElementById('soundIconOff'),
+      btnRestart: document.getElementById('btnRestart'),
+      btnPlayAgain: document.getElementById('btnPlayAgain'),
+      btnNextPicture: document.getElementById('btnNextPicture'),
+      pictureModal: document.getElementById('pictureModal'),
+      pictureGrid: document.getElementById('pictureGrid'),
+      btnClosePicModal: document.getElementById('btnClosePicModal'),
+      photoUploadInput: document.getElementById('photoUploadInput')
+    };
+
+    const boardCtx = els.boardCanvas.getContext('2d');
+    const celebCtx = els.celebrationCanvas.getContext('2d');
+
+    /* =========================================================================
+       GENTLE WEB AUDIO SOUND ENGINE (NO EXTERNAL AUDIO FILES)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!state.soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    // Soft marimba-like tap when selecting or toggling
+    function playSelectTone() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(600, now + 0.08);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    // Clear, friendly two-tone wooden "bonk-bonk" when placed in the wrong spot
+    function playWrongSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [
+        { freq: 270, start: 0, dur: 0.13 },
+        { freq: 205, start: 0.13, dur: 0.20 }
+      ];
+
+      notes.forEach((n) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+        osc.frequency.exponentialRampToValueAtTime(n.freq * 0.86, now + n.start + n.dur);
+
+        gain.gain.setValueAtTime(0.001, now + n.start);
+        gain.gain.linearRampToValueAtTime(0.24, now + n.start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.start);
+        osc.stop(now + n.start + n.dur + 0.02);
+      });
+    }
+
+    // Cheerful ascending 3-note chime + sparkle when a piece snaps into the right spot
+    function playCorrectSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const chimeNotes = [523.25, 659.25, 783.99, 1046.5];
+
+      chimeNotes.forEach((freq, idx) => {
+        const t = now + idx * 0.065;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx === 3 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(idx === 3 ? 0.13 : 0.16, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.36);
+      });
+    }
+
+    // Warm celebratory fanfare on puzzle completion
+    function playCompletionFanfare() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const fanfare = [
+        { freq: 523.25, t: 0.00, dur: 0.25 },
+        { freq: 659.25, t: 0.14, dur: 0.25 },
+        { freq: 783.99, t: 0.28, dur: 0.25 },
+        { freq: 1046.5, t: 0.44, dur: 0.70 },
+        { freq: 783.99, t: 0.44, dur: 0.70 }
+      ];
+
+      fanfare.forEach((n) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.freq, now + n.t);
+        gain.gain.setValueAtTime(0.001, now + n.t);
+        gain.gain.linearRampToValueAtTime(0.14, now + n.t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.dur + 0.04);
+      });
+    }
+
+    /* =========================================================================
+       LOCAL IMAGE LOADING WITH AUTOMATIC CALM FALLBACKS
+       ========================================================================= */
+    function loadImageFromUrl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = async () => {
+          try {
+            if (typeof img.decode === 'function') {
+              await img.decode();
+            }
+          } catch (e) {
+            // Safe to proceed if decode() is unsupported on SVG data URLs
+          }
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            resolve(img);
+          } else {
+            reject(new Error('Image loaded with zero dimensions'));
+          }
+        };
+        img.onerror = () => reject(new Error('Could not load ' + url));
+        img.src = url;
+      });
+    }
+
+    async function loadBankPictures() {
+      const loaded = [];
+      for (const item of PICTURE_BANK) {
+        try {
+          const img = await loadImageFromUrl(item.src);
+          loaded.push({
+            id: item.id,
+            title: item.title,
+            filename: item.filename,
+            thumbSrc: item.src,
+            image: img,
+            isFallback: false
+          });
+        } catch (err) {
+          const fallbackUrl = FALLBACK_SVGS[item.fallbackKey] || FALLBACK_SVGS.jungle;
+          const fallbackImg = await loadImageFromUrl(fallbackUrl);
+          loaded.push({
+            id: item.id,
+            title: item.title,
+            filename: item.filename,
+            thumbSrc: fallbackUrl,
+            image: fallbackImg,
+            isFallback: true
+          });
+        }
+      }
+
+      state.pictures = loaded;
+      renderPictureModalGrid();
+      buildPuzzle();
+    }
+
+    /* Pre-render the active photo cleanly onto a board-sized offscreen canvas.
+       Using 5-argument drawImage (no source crop rect) prevents Safari/iPad's
+       high-resolution JPEG & EXIF zoomed-corner bug. */
+    function buildBoardImageCanvas() {
+      const pic = state.pictures[state.currentPictureIndex];
+      if (!pic || !pic.image) {
+        state.boardImageCanvas = null;
+        return;
+      }
+
+      const img = pic.image;
+      const w = state.boardW;
+      const h = state.boardH;
+      const dpr = state.dpr;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#F7F4EC';
+      ctx.fillRect(0, 0, w, h);
+
+      const imgW = img.naturalWidth || img.width || 800;
+      const imgH = img.naturalHeight || img.height || 600;
+      const imgRatio = imgW / imgH;
+      const boardRatio = w / h;
+
+      let drawW = w;
+      let drawH = h;
+      let drawX = 0;
+      let drawY = 0;
+
+      if (Math.abs(imgRatio - boardRatio) > 0.01) {
+        if (imgRatio > boardRatio) {
+          drawH = h;
+          drawW = h * imgRatio;
+          drawX = (w - drawW) / 2;
+        } else {
+          drawW = w;
+          drawH = w / imgRatio;
+          drawY = (h - drawH) / 2;
+        }
+      }
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+      state.boardImageCanvas = canvas;
+    }
+
+    /* =========================================================================
+       AUTHENTIC INTERLOCKING JIGSAW PATH GENERATOR
+       ========================================================================= */
+    function drawJigsawEdge(ctx, x1, y1, x2, y2, tabDir) {
+      if (tabDir === 0) {
+        ctx.lineTo(x2, y2);
+        return;
+      }
+
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      const ux = dx / len;
+      const uy = dy / len;
+      // Perpendicular normal pointing outward for clockwise edges
+      const nx = uy * tabDir;
+      const ny = -ux * tabDir;
+
+      const tabDepth = len * 0.21;
+      const p = (t, n) => [
+        x1 + ux * (len * t) + nx * (tabDepth * n),
+        y1 + uy * (len * t) + ny * (tabDepth * n)
+      ];
+
+      const [c1x, c1y] = p(0.36, 0.02);
+      const [c2x, c2y] = p(0.39, -0.14);
+      const [p1x, p1y] = p(0.38, 0.22);
+
+      const [c3x, c3y] = p(0.33, 0.92);
+      const [c4x, c4y] = p(0.41, 1.05);
+      const [p2x, p2y] = p(0.50, 1.05);
+
+      const [c5x, c5y] = p(0.59, 1.05);
+      const [c6x, c6y] = p(0.67, 0.92);
+      const [p3x, p3y] = p(0.62, 0.22);
+
+      const [c7x, c7y] = p(0.61, -0.14);
+      const [c8x, c8y] = p(0.64, 0.02);
+
+      ctx.lineTo(...p(0.33, 0));
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, p1x, p1y);
+      ctx.bezierCurveTo(c3x, c3y, c4x, c4y, p2x, p2y);
+      ctx.bezierCurveTo(c5x, c5y, c6x, c6y, p3x, p3y);
+      ctx.bezierCurveTo(c7x, c7y, c8x, c8y, ...p(0.67, 0));
+      ctx.lineTo(x2, y2);
+    }
+
+    function traceJigsawPath(ctx, x, y, w, h, top, right, bottom, left) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      drawJigsawEdge(ctx, x, y, x + w, y, top);
+      drawJigsawEdge(ctx, x + w, y, x + w, y + h, right);
+      drawJigsawEdge(ctx, x + w, y + h, x, y + h, bottom);
+      drawJigsawEdge(ctx, x, y + h, x, y, left);
+      ctx.closePath();
+    }
+
+    /* =========================================================================
+       PUZZLE BUILDING & RESPONSIVE BOARD SIZING
+       ========================================================================= */
+    function computeBoardDimensions() {
+      const wrapRect = els.boardStageWrap.getBoundingClientRect();
+      const availW = Math.max(240, wrapRect.width - 16);
+      const availH = Math.max(190, wrapRect.height - 16);
+
+      // Match the board's aspect ratio to the active photo so the whole picture is visible
+      const pic = state.pictures[state.currentPictureIndex];
+      let targetRatio = 4 / 3;
+      if (pic && pic.image) {
+        const iw = pic.image.naturalWidth || pic.image.width || 800;
+        const ih = pic.image.naturalHeight || pic.image.height || 600;
+        if (iw > 0 && ih > 0) {
+          targetRatio = Math.max(0.55, Math.min(1.85, iw / ih));
+        }
+      }
+
+      let w = availW;
+      let h = w / targetRatio;
+      if (h > availH) {
+        h = availH;
+        w = h * targetRatio;
+      }
+
+      state.boardW = Math.floor(w);
+      state.boardH = Math.floor(h);
+      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      els.boardStage.style.width = `${state.boardW}px`;
+      els.boardStage.style.height = `${state.boardH}px`;
+
+      els.boardCanvas.width = Math.round(state.boardW * state.dpr);
+      els.boardCanvas.height = Math.round(state.boardH * state.dpr);
+      els.boardCanvas.style.width = `${state.boardW}px`;
+      els.boardCanvas.style.height = `${state.boardH}px`;
+
+      els.celebrationCanvas.width = Math.round(state.boardW * state.dpr);
+      els.celebrationCanvas.height = Math.round(state.boardH * state.dpr);
+      els.celebrationCanvas.style.width = `${state.boardW}px`;
+      els.celebrationCanvas.style.height = `${state.boardH}px`;
+    }
+
+    function renderPieceCanvases() {
+      if (!state.boardImageCanvas || state.pieces.length === 0) return;
+
+      const pw = state.boardW / state.cols;
+      const ph = state.boardH / state.rows;
+      const pad = Math.ceil(Math.min(pw, ph) * 0.28);
+      const dpr = state.dpr;
+
+      state.pieces.forEach((p) => {
+        p.pw = pw;
+        p.ph = ph;
+        p.padX = pad;
+        p.padY = pad;
+
+        const canvasW = pw + pad * 2;
+        const canvasH = ph + pad * 2;
+        const off = document.createElement('canvas');
+        off.width = Math.round(canvasW * dpr);
+        off.height = Math.round(canvasH * dpr);
+        const octx = off.getContext('2d');
+
+        octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Clip to exact interlocking silhouette and slice cleanly from fitted board image
+        traceJigsawPath(octx, pad, pad, pw, ph, p.top, p.right, p.bottom, p.left);
+        octx.save();
+        octx.clip();
+        octx.drawImage(
+          state.boardImageCanvas,
+          pad - p.col * pw,
+          pad - p.row * ph,
+          state.boardW,
+          state.boardH
+        );
+        octx.restore();
+
+        // Crisp inner highlight & gentle outline so piece edges are easy to see
+        traceJigsawPath(octx, pad, pad, pw, ph, p.top, p.right, p.bottom, p.left);
+        octx.lineWidth = 2.6;
+        octx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+        octx.stroke();
+
+        traceJigsawPath(octx, pad, pad, pw, ph, p.top, p.right, p.bottom, p.left);
+        octx.lineWidth = 1.6;
+        octx.strokeStyle = 'rgba(34, 51, 68, 0.42)';
+        octx.stroke();
+
+        p.canvas = off;
+      });
+    }
+
+    function updateSizeToggleUI() {
+      els.btnSize.setAttribute('aria-label', `Puzzle size: ${state.pieceCount} pieces. Tap to change.`);
+      els.btnSize.querySelectorAll('.size-pill').forEach((pill) => {
+        const step = Number(pill.dataset.step);
+        pill.classList.toggle('active-step', step === state.pieceCount);
+      });
+    }
+
+    function setHelperText(msg) {
+      els.helperText.textContent = msg;
+    }
+
+    function updateProgressBadge(pop) {
+      const placed = state.pieces.filter((p) => p.placed).length;
+      const total = state.pieces.length;
+      els.progressBadge.textContent = `${placed} of ${total} placed`;
+      if (pop) {
+        els.progressBadge.classList.remove('badge-pop');
+        void els.progressBadge.offsetWidth;
+        els.progressBadge.classList.add('badge-pop');
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildPuzzle() {
+      const pic = state.pictures[state.currentPictureIndex];
+      if (!pic) return;
+
+      cancelActiveDrag();
+      state.isCompleted = false;
+      state.completionFade = 0;
+      state.selectedPieceId = null;
+      state.rewardBursts = [];
+      state.wrongRipple = null;
+      state.floatingStars = [];
+      els.completionBanner.classList.add('hidden');
+      els.boardStage.classList.remove('wrong-board-shake', 'correct-board-glow');
+
+      els.currentPicTitle.textContent = pic.title;
+      updateSizeToggleUI();
+      setHelperText('Drag a piece or tap to place');
+
+      computeBoardDimensions();
+      buildBoardImageCanvas();
+
+      const { cols, rows } = getGridForBoard(state.pieceCount, state.boardW, state.boardH);
+      state.cols = cols;
+      state.rows = rows;
+
+      // Generate matching interior horizontal & vertical jigsaw tabs (+1 or -1)
+      const hSeams = Array.from({ length: rows - 1 }, () =>
+        Array.from({ length: cols }, () => (Math.random() < 0.5 ? 1 : -1))
+      );
+      const vSeams = Array.from({ length: rows }, () =>
+        Array.from({ length: cols - 1 }, () => (Math.random() < 0.5 ? 1 : -1))
+      );
+
+      const pieces = [];
+      let idCounter = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          pieces.push({
+            id: `p-${idCounter++}`,
+            row: r,
+            col: c,
+            top: r === 0 ? 0 : -hSeams[r - 1][c],
+            bottom: r === rows - 1 ? 0 : hSeams[r][c],
+            left: c === 0 ? 0 : -vSeams[r][c - 1],
+            right: c === cols - 1 ? 0 : vSeams[r][c],
+            placed: false,
+            placedAt: 0,
+            pw: 0,
+            ph: 0,
+            padX: 0,
+            padY: 0,
+            canvas: null
+          });
+        }
+      }
+
+      state.pieces = shuffleArray(pieces);
+      renderPieceCanvases();
+      renderTray();
+      updateProgressBadge(false);
+      drawBoard();
+      clearCelebrationCanvas();
+    }
+
+    /* =========================================================================
+       TRAY RENDERING
+       ========================================================================= */
+    function renderTray() {
+      els.trayGrid.innerHTML = '';
+      const unplaced = state.pieces.filter((p) => !p.placed);
+
+      if (unplaced.length === 0) {
+        const doneMsg = document.createElement('div');
+        doneMsg.className = 'text-center py-6 px-4 text-[#2E7D6B] font-extrabold text-lg';
+        doneMsg.textContent = 'All pieces placed!';
+        els.trayGrid.appendChild(doneMsg);
+        return;
+      }
+
+      // Size tray thumbnails generously so they are chunky and easy to tap or grab
+      const isCompact = window.innerWidth < 820;
+      const maxThumb = isCompact
+        ? (state.pieceCount >= 8 ? 82 : 96)
+        : (state.pieceCount >= 8 ? 104 : 122);
+
+      unplaced.forEach((p) => {
+        const item = document.createElement('div');
+        item.className = 'tray-item';
+        item.dataset.pieceId = p.id;
+        if (state.selectedPieceId === p.id) {
+          item.classList.add('selected-piece');
+        }
+
+        const logicalW = p.pw + p.padX * 2;
+        const logicalH = p.ph + p.padY * 2;
+        const scale = Math.min(maxThumb / logicalW, maxThumb / logicalH, 1);
+        const dispW = Math.round(logicalW * scale);
+        const dispH = Math.round(logicalH * scale);
+
+        const thumb = document.createElement('canvas');
+        thumb.width = Math.round(dispW * state.dpr);
+        thumb.height = Math.round(dispH * state.dpr);
+        thumb.style.width = `${dispW}px`;
+        thumb.style.height = `${dispH}px`;
+
+        const tctx = thumb.getContext('2d');
+        tctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+        tctx.drawImage(p.canvas, 0, 0, dispW, dispH);
+
+        item.appendChild(thumb);
+        item.addEventListener('pointerdown', (e) => onTrayPiecePointerDown(e, p, item));
+        els.trayGrid.appendChild(item);
+      });
+    }
+
+    /* =========================================================================
+       BOARD DRAWING & ANIMATED VISUAL FEEDBACK
+       ========================================================================= */
+    function drawBoard() {
+      const w = state.boardW;
+      const h = state.boardH;
+      const pw = w / state.cols;
+      const ph = h / state.rows;
+      const now = performance.now();
+
+      boardCtx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      boardCtx.clearRect(0, 0, w, h);
+
+      // 1. Calm warm paper background
+      boardCtx.fillStyle = '#F7F4EC';
+      boardCtx.fillRect(0, 0, w, h);
+
+      // 2. Faint guide picture when Hint is On
+      if (state.hintEnabled && state.boardImageCanvas) {
+        boardCtx.save();
+        boardCtx.globalAlpha = 0.30;
+        boardCtx.drawImage(state.boardImageCanvas, 0, 0, w, h);
+        boardCtx.restore();
+      }
+
+      // 3. Soft dashed outlines of unplaced slots
+      boardCtx.save();
+      boardCtx.setLineDash([7, 6]);
+      boardCtx.lineWidth = 1.6;
+      boardCtx.strokeStyle = 'rgba(34, 51, 68, 0.22)';
+      state.pieces.forEach((p) => {
+        if (!p.placed) {
+          traceJigsawPath(boardCtx, p.col * pw, p.row * ph, pw, ph, p.top, p.right, p.bottom, p.left);
+          boardCtx.stroke();
+        }
+      });
+      boardCtx.restore();
+
+      // 4. Placed pieces with gentle pop-in and glow when just snapped
+      state.pieces.forEach((p) => {
+        if (!p.placed || !p.canvas) return;
+        const elapsed = now - p.placedAt;
+        const popDuration = 380;
+        const drawX = p.col * pw - p.padX;
+        const drawY = p.row * ph - p.padY;
+        const drawW = pw + p.padX * 2;
+        const drawH = ph + p.padY * 2;
+
+        boardCtx.save();
+        if (elapsed >= 0 && elapsed < popDuration) {
+          const t = elapsed / popDuration;
+          const bump = 1 + Math.sin(t * Math.PI) * 0.065;
+          const cx = p.col * pw + pw / 2;
+          const cy = p.row * ph + ph / 2;
+          boardCtx.translate(cx, cy);
+          boardCtx.scale(bump, bump);
+          boardCtx.translate(-cx, -cy);
+        }
+
+        boardCtx.drawImage(p.canvas, drawX, drawY, drawW, drawH);
+
+        // Warm golden-green snap outline glow
+        if (elapsed >= 0 && elapsed < 750) {
+          const glowAlpha = Math.max(0, 1 - elapsed / 750);
+          traceJigsawPath(boardCtx, p.col * pw, p.row * ph, pw, ph, p.top, p.right, p.bottom, p.left);
+          boardCtx.lineWidth = 5;
+          boardCtx.strokeStyle = `rgba(46, 168, 126, ${glowAlpha * 0.85})`;
+          boardCtx.stroke();
+        }
+        boardCtx.restore();
+      });
+
+      // 5. Smoothly fade in the seamless finished picture on completion
+      if (state.isCompleted && state.boardImageCanvas) {
+        boardCtx.save();
+        boardCtx.globalAlpha = state.completionFade;
+        boardCtx.drawImage(state.boardImageCanvas, 0, 0, w, h);
+        boardCtx.restore();
+      }
+
+      // 6. Per-piece mini-reward star burst & rising checkmark badge
+      state.rewardBursts = state.rewardBursts.filter((burst) => now - burst.start < 900);
+      state.rewardBursts.forEach((burst) => {
+        const progress = (now - burst.start) / 900;
+
+        burst.particles.forEach((pt) => {
+          const px = burst.x + pt.vx * progress;
+          const py = burst.y + pt.vy * progress + 24 * progress * progress;
+          const alpha = Math.max(0, 1 - progress * 1.1);
+          const size = pt.size * (1 - progress * 0.35);
+
+          boardCtx.save();
+          boardCtx.globalAlpha = alpha;
+          boardCtx.fillStyle = pt.color;
+          drawMiniStar(boardCtx, px, py, size, size * 0.48, pt.rot + progress * 3);
+          boardCtx.fill();
+          boardCtx.restore();
+        });
+
+        // Cheerful rising green checkmark badge
+        const badgeAlpha = progress < 0.7 ? 1 : Math.max(0, (1 - progress) / 0.3);
+        const badgeScale = progress < 0.18 ? 0.5 + (progress / 0.18) * 0.65 : 1.05 - progress * 0.1;
+        const badgeY = burst.y - progress * 32;
+
+        boardCtx.save();
+        boardCtx.globalAlpha = badgeAlpha;
+        boardCtx.translate(burst.x, badgeY);
+        boardCtx.scale(badgeScale, badgeScale);
+
+        boardCtx.beginPath();
+        boardCtx.arc(0, 0, 22, 0, Math.PI * 2);
+        boardCtx.fillStyle = '#2E7D6B';
+        boardCtx.fill();
+        boardCtx.lineWidth = 3.5;
+        boardCtx.strokeStyle = '#FFFFFF';
+        boardCtx.stroke();
+
+        boardCtx.beginPath();
+        boardCtx.moveTo(-9, 1);
+        boardCtx.lineTo(-2, 8);
+        boardCtx.lineTo(10, -7);
+        boardCtx.lineWidth = 4;
+        boardCtx.lineCap = 'round';
+        boardCtx.lineJoin = 'round';
+        boardCtx.strokeStyle = '#FFFFFF';
+        boardCtx.stroke();
+        boardCtx.restore();
+      });
+
+      // 7. Pulsing coral "try again" ring & gentle X on wrong drop
+      if (state.wrongRipple) {
+        const elapsed = now - state.wrongRipple.start;
+        if (elapsed < 650) {
+          const t = elapsed / 650;
+          const alpha = Math.max(0, 1 - t);
+          const radius = 22 + t * 34;
+
+          boardCtx.save();
+          boardCtx.globalAlpha = alpha;
+          boardCtx.beginPath();
+          boardCtx.arc(state.wrongRipple.x, state.wrongRipple.y, radius, 0, Math.PI * 2);
+          boardCtx.lineWidth = 5;
+          boardCtx.strokeStyle = '#D15840';
+          boardCtx.stroke();
+
+          boardCtx.beginPath();
+          boardCtx.arc(state.wrongRipple.x, state.wrongRipple.y, 18, 0, Math.PI * 2);
+          boardCtx.fillStyle = 'rgba(209, 88, 64, 0.90)';
+          boardCtx.fill();
+
+          boardCtx.beginPath();
+          boardCtx.moveTo(state.wrongRipple.x - 7, state.wrongRipple.y - 7);
+          boardCtx.lineTo(state.wrongRipple.x + 7, state.wrongRipple.y + 7);
+          boardCtx.moveTo(state.wrongRipple.x + 7, state.wrongRipple.y - 7);
+          boardCtx.lineTo(state.wrongRipple.x - 7, state.wrongRipple.y + 7);
+          boardCtx.lineWidth = 3.5;
+          boardCtx.lineCap = 'round';
+          boardCtx.strokeStyle = '#FFFFFF';
+          boardCtx.stroke();
+          boardCtx.restore();
+        } else {
+          state.wrongRipple = null;
+        }
+      }
+    }
+
+    function drawMiniStar(ctx, x, y, outerR, innerR, rot) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = rot + (i * Math.PI) / 5;
+        const sx = x + Math.cos(a) * r;
+        const sy = y + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+    }
+
+    function spawnPieceRewardBurst(cx, cy) {
+      const colors = ['#F4B942', '#2E7D6B', '#67B99A', '#F28F3B', '#5CA4D6'];
+      const particles = [];
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+        const speed = 44 + Math.random() * 52;
+        particles.push({
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 12,
+          size: 7 + Math.random() * 6,
+          rot: Math.random() * Math.PI,
+          color: colors[i % colors.length]
+        });
+      }
+
+      state.rewardBursts.push({
+        x: cx,
+        y: cy,
+        start: performance.now(),
+        particles
+      });
+      ensureAnimationLoop();
+    }
+
+    function clearCelebrationCanvas() {
+      celebCtx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      celebCtx.clearRect(0, 0, state.boardW, state.boardH);
+    }
+
+    function startCompletionCelebration() {
+      state.isCompleted = true;
+      state.completionFade = 0;
+      playCompletionFanfare();
+      setHelperText('Well done! Picture complete!');
+
+      const colors = ['#F4B942', '#67B99A', '#5CA4D6', '#F28F3B', '#A084CA'];
+      state.floatingStars = Array.from({ length: 28 }, () => ({
+        x: Math.random() * state.boardW,
+        y: -20 - Math.random() * state.boardH * 0.7,
+        vy: 38 + Math.random() * 44,
+        vx: (Math.random() - 0.5) * 26,
+        size: 8 + Math.random() * 8,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 2.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      ensureAnimationLoop();
+
+      // Let the player admire the completed picture for a moment before showing the banner
+      setTimeout(() => {
+        if (state.isCompleted) {
+          els.completionBanner.classList.remove('hidden');
+        }
+      }, 850);
+    }
+
+    let lastFrameTime = 0;
+
+    function ensureAnimationLoop() {
+      if (state.animFrameId !== null) return;
+      lastFrameTime = performance.now();
+      state.animFrameId = requestAnimationFrame(animationTick);
+    }
+
+    function animationTick(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      let keepRunning = false;
+
+      // Animate recently snapped pieces, reward bursts, or wrong ripple
+      const hasRecentPlace = state.pieces.some((p) => p.placed && now - p.placedAt < 760);
+      if (hasRecentPlace || state.rewardBursts.length > 0 || state.wrongRipple) {
+        keepRunning = true;
+      }
+
+      if (state.isCompleted) {
+        if (state.completionFade < 1) {
+          state.completionFade = Math.min(1, state.completionFade + dt * 1.4);
+          keepRunning = true;
+        }
+        clearCelebrationCanvas();
+        state.floatingStars.forEach((s) => {
+          s.y += s.vy * dt;
+          s.x += s.vx * dt;
+          s.rot += s.vrot * dt;
+          if (s.y < state.boardH + 30) {
+            keepRunning = true;
+            celebCtx.save();
+            celebCtx.fillStyle = s.color;
+            celebCtx.globalAlpha = 0.9;
+            drawMiniStar(celebCtx, s.x, s.y, s.size, s.size * 0.48, s.rot);
+            celebCtx.fill();
+            celebCtx.restore();
+          }
+        });
+      }
+
+      drawBoard();
+
+      if (keepRunning) {
+        state.animFrameId = requestAnimationFrame(animationTick);
+      } else {
+        state.animFrameId = null;
+      }
+    }
+
+    /* =========================================================================
+       PLACEMENT LOGIC (CORRECT MINI-REWARD & WRONG SHAKE + SOUND)
+       ========================================================================= */
+    function placePieceCorrectly(piece) {
+      piece.placed = true;
+      piece.placedAt = performance.now();
+      state.selectedPieceId = null;
+
+      playCorrectSound();
+
+      // Brief calm green border glow on the board
+      els.boardStage.classList.remove('correct-board-glow');
+      void els.boardStage.offsetWidth;
+      els.boardStage.classList.add('correct-board-glow');
+      setTimeout(() => els.boardStage.classList.remove('correct-board-glow'), 520);
+
+      const pw = state.boardW / state.cols;
+      const ph = state.boardH / state.rows;
+      spawnPieceRewardBurst(piece.col * pw + pw / 2, piece.row * ph + ph / 2);
+
+      renderTray();
+      updateProgressBadge(true);
+      drawBoard();
+      ensureAnimationLoop();
+
+      const allPlaced = state.pieces.every((p) => p.placed);
+      if (allPlaced) {
+        startCompletionCelebration();
+      } else {
+        setHelperText('Great match! Try another piece.');
+      }
+    }
+
+    function triggerWrongFeedback(piece, boardX, boardY, ghostEl) {
+      playWrongSound();
+      setHelperText('Not quite there — try another spot!');
+
+      // 1. Pulse coral X ring on the board where it was attempted
+      state.wrongRipple = {
+        x: Math.max(24, Math.min(state.boardW - 24, boardX)),
+        y: Math.max(24, Math.min(state.boardH - 24, boardY)),
+        start: performance.now()
+      };
+      ensureAnimationLoop();
+
+      // 2. Wobble the board frame briefly
+      els.boardStage.classList.remove('wrong-board-shake');
+      void els.boardStage.offsetWidth;
+      els.boardStage.classList.add('wrong-board-shake');
+      setTimeout(() => els.boardStage.classList.remove('wrong-board-shake'), 480);
+
+      // 3. Shake the tray tile for this piece
+      const trayTile = els.trayGrid.querySelector(`[data-piece-id="${piece.id}"]`);
+      if (trayTile) {
+        trayTile.classList.remove('wrong-piece-shake');
+        void trayTile.offsetWidth;
+        trayTile.classList.add('wrong-piece-shake');
+        setTimeout(() => trayTile.classList.remove('wrong-piece-shake'), 520);
+      }
+
+      // 4. If dropped via drag, shake the floating piece right where it was dropped before clearing it
+      if (ghostEl) {
+        ghostEl.classList.add('ghost-wrong-shake');
+        setTimeout(() => {
+          if (ghostEl.parentNode) ghostEl.parentNode.removeChild(ghostEl);
+        }, 430);
+      }
+    }
+
+    /* =========================================================================
+       DUAL-INPUT INTERACTIONS: DRAG-AND-DROP + TAP-TO-PLACE
+       ========================================================================= */
+    function cancelActiveDrag() {
+      if (!state.drag) return;
+      if (state.drag.ghostEl && state.drag.ghostEl.parentNode) {
+        state.drag.ghostEl.parentNode.removeChild(state.drag.ghostEl);
+      }
+      if (state.drag.sourceEl) {
+        state.drag.sourceEl.classList.remove('dragging-source');
+      }
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowPointerUp);
+      window.removeEventListener('pointercancel', onWindowPointerUp);
+      state.drag = null;
+    }
+
+    function onTrayPiecePointerDown(e, piece, sourceEl) {
+      if (state.isCompleted || piece.placed) return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+      e.preventDefault();
+      getAudioCtx(); // Unlock audio cleanly on first touch on iPad Safari
+
+      state.drag = {
+        piece,
+        sourceEl,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        isTouch: e.pointerType === 'touch',
+        hasMoved: false,
+        ghostEl: null
+      };
+
+      window.addEventListener('pointermove', onWindowPointerMove, { passive: false });
+      window.addEventListener('pointerup', onWindowPointerUp);
+      window.addEventListener('pointercancel', onWindowPointerUp);
+    }
+
+    function createDragGhost(piece) {
+      const logicalW = Math.round(piece.pw + piece.padX * 2);
+      const logicalH = Math.round(piece.ph + piece.padY * 2);
+
+      const ghost = document.createElement('canvas');
+      ghost.className = 'drag-ghost';
+      ghost.width = Math.round(logicalW * state.dpr);
+      ghost.height = Math.round(logicalH * state.dpr);
+      ghost.style.width = `${logicalW}px`;
+      ghost.style.height = `${logicalH}px`;
+
+      const gctx = ghost.getContext('2d');
+      gctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      gctx.drawImage(piece.canvas, 0, 0, logicalW, logicalH);
+
+      els.dragLayer.appendChild(ghost);
+      return ghost;
+    }
+
+    function positionDragGhost(ghost, clientX, clientY, piece, isTouch) {
+      const logicalW = piece.pw + piece.padX * 2;
+      const logicalH = piece.ph + piece.padY * 2;
+      // Lift slightly above a finger on touchscreens so the player can see the piece clearly
+      const liftY = isTouch ? Math.min(46, piece.ph * 0.28) : 0;
+      const left = clientX - logicalW / 2;
+      const top = clientY - logicalH / 2 - liftY;
+      ghost.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      return {
+        centerClientX: clientX,
+        centerClientY: clientY - liftY
+      };
+    }
+
+    function onWindowPointerMove(e) {
+      const d = state.drag;
+      if (!d || e.pointerId !== d.pointerId) return;
+      e.preventDefault();
+
+      d.lastX = e.clientX;
+      d.lastY = e.clientY;
+
+      const dist = Math.hypot(e.clientX - d.startX, e.clientY - d.startY);
+      if (!d.hasMoved && dist > 9) {
+        d.hasMoved = true;
+        d.sourceEl.classList.add('dragging-source');
+        d.ghostEl = createDragGhost(d.piece);
+      }
+
+      if (d.hasMoved && d.ghostEl) {
+        positionDragGhost(d.ghostEl, e.clientX, e.clientY, d.piece, d.isTouch);
+      }
+    }
+
+    function onWindowPointerUp(e) {
+      const d = state.drag;
+      if (!d || e.pointerId !== d.pointerId) return;
+
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowPointerUp);
+      window.removeEventListener('pointercancel', onWindowPointerUp);
+
+      const piece = d.piece;
+      const sourceEl = d.sourceEl;
+      const ghostEl = d.ghostEl;
+      const hasMoved = d.hasMoved;
+      const isTouch = d.isTouch;
+
+      state.drag = null;
+      sourceEl.classList.remove('dragging-source');
+
+      // Case 1: Quick tap on a tray piece -> select/deselect for Tap-to-Place mode
+      if (!hasMoved) {
+        if (ghostEl && ghostEl.parentNode) ghostEl.parentNode.removeChild(ghostEl);
+        if (state.selectedPieceId === piece.id) {
+          state.selectedPieceId = null;
+          setHelperText('Drag a piece or tap to place');
+        } else {
+          state.selectedPieceId = piece.id;
+          playSelectTone();
+          setHelperText('Now tap where this piece goes on the picture!');
+        }
+        renderTray();
+        return;
+      }
+
+      // Case 2: Dragged & dropped -> check if dropped over the puzzle board
+      const liftY = isTouch ? Math.min(46, piece.ph * 0.28) : 0;
+      const dropClientX = e.clientX;
+      const dropClientY = e.clientY - liftY;
+      const boardRect = els.boardCanvas.getBoundingClientRect();
+
+      const insideBoard =
+        dropClientX >= boardRect.left - 36 &&
+        dropClientX <= boardRect.right + 36 &&
+        dropClientY >= boardRect.top - 36 &&
+        dropClientY <= boardRect.bottom + 36;
+
+      if (!insideBoard) {
+        // Quietly returned to tray with no wrong-placement alert
+        if (ghostEl && ghostEl.parentNode) ghostEl.parentNode.removeChild(ghostEl);
+        return;
+      }
+
+      const boardX = dropClientX - boardRect.left;
+      const boardY = dropClientY - boardRect.top;
+      const pw = state.boardW / state.cols;
+      const ph = state.boardH / state.rows;
+      const targetCenterX = piece.col * pw + pw / 2;
+      const targetCenterY = piece.row * ph + ph / 2;
+
+      // Generous magnetic snap radius for forgiving iPad play
+      const snapRadius = Math.max(pw, ph) * 0.48;
+      const distance = Math.hypot(boardX - targetCenterX, boardY - targetCenterY);
+
+      if (distance <= snapRadius) {
+        if (ghostEl && ghostEl.parentNode) ghostEl.parentNode.removeChild(ghostEl);
+        placePieceCorrectly(piece);
+      } else {
+        triggerWrongFeedback(piece, boardX, boardY, ghostEl);
+      }
+    }
+
+    // Tap-to-Place handler on the board canvas
+    function onBoardPointerDown(e) {
+      if (state.isCompleted || !state.selectedPieceId) return;
+      const piece = state.pieces.find((p) => p.id === state.selectedPieceId && !p.placed);
+      if (!piece) return;
+
+      e.preventDefault();
+      getAudioCtx();
+
+      const boardRect = els.boardCanvas.getBoundingClientRect();
+      const boardX = e.clientX - boardRect.left;
+      const boardY = e.clientY - boardRect.top;
+      const pw = state.boardW / state.cols;
+      const ph = state.boardH / state.rows;
+      const targetCenterX = piece.col * pw + pw / 2;
+      const targetCenterY = piece.row * ph + ph / 2;
+
+      const tapCol = Math.floor(boardX / pw);
+      const tapRow = Math.floor(boardY / ph);
+      const closeEnough =
+        (tapCol === piece.col && tapRow === piece.row) ||
+        Math.hypot(boardX - targetCenterX, boardY - targetCenterY) <= Math.max(pw, ph) * 0.46;
+
+      if (closeEnough) {
+        placePieceCorrectly(piece);
+      } else {
+        triggerWrongFeedback(piece, boardX, boardY, null);
+      }
+    }
+
+    /* =========================================================================
+       PICTURE PICKER MODAL & IPAD PHOTO UPLOAD
+       ========================================================================= */
+    function renderPictureModalGrid() {
+      els.pictureGrid.innerHTML = '';
+
+      state.pictures.forEach((pic, index) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'pic-card';
+        if (index === state.currentPictureIndex) {
+          card.classList.add('selected-pic');
+        }
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'w-full aspect-[4/3] bg-[#ECE7DC] overflow-hidden';
+
+        const img = document.createElement('img');
+        img.src = pic.thumbSrc;
+        img.alt = pic.title;
+        img.className = 'w-full h-full object-cover block';
+        thumbWrap.appendChild(img);
+
+        const info = document.createElement('div');
+        info.className = 'p-3';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'font-extrabold text-base text-[#223344] truncate';
+        titleEl.textContent = pic.title;
+        info.appendChild(titleEl);
+
+        if (pic.isFallback && pic.filename) {
+          const noteEl = document.createElement('div');
+          noteEl.className = 'mt-1 text-xs font-bold text-[#9C6615] bg-[#FDF1DF] px-2 py-0.5 rounded-lg inline-block';
+          noteEl.textContent = `Placeholder — add ${pic.filename}`;
+          info.appendChild(noteEl);
+        } else if (pic.filename) {
+          const fileEl = document.createElement('div');
+          fileEl.className = 'mt-1 text-xs font-bold text-[#2E7D6B]';
+          fileEl.textContent = pic.filename;
+          info.appendChild(fileEl);
+        }
+
+        card.appendChild(thumbWrap);
+        card.appendChild(info);
+
+        card.addEventListener('click', () => {
+          state.currentPictureIndex = index;
+          playSelectTone();
+          closePictureModal();
+          buildPuzzle();
+        });
+
+        els.pictureGrid.appendChild(card);
+      });
+    }
+
+    function openPictureModal() {
+      renderPictureModalGrid();
+      els.pictureModal.classList.remove('hidden');
+    }
+
+    function closePictureModal() {
+      els.pictureModal.classList.add('hidden');
+    }
+
+    async function handlePhotoUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      let firstAddedIndex = -1;
+
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) continue;
+        try {
+          const objectUrl = URL.createObjectURL(file);
+          const img = await loadImageFromUrl(objectUrl);
+          const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'My Photo';
+          state.pictures.push({
+            id: `upload-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            title: cleanName,
+            filename: 'Added from iPad',
+            thumbSrc: objectUrl,
+            image: img,
+            isFallback: false
+          });
+          if (firstAddedIndex === -1) {
+            firstAddedIndex = state.pictures.length - 1;
+          }
+        } catch (err) {
+          // Skip unreadable files calmly
+        }
+      }
+
+      e.target.value = '';
+
+      if (firstAddedIndex !== -1) {
+        state.currentPictureIndex = firstAddedIndex;
+        renderPictureModalGrid();
+        closePictureModal();
+        buildPuzzle();
+      }
+    }
+
+    /* =========================================================================
+       EVENT WIRING & RESIZE HANDLING
+       ========================================================================= */
+    let resizeTimer = null;
+
+    function handleResize() {
+      if (state.pictures.length === 0 || state.pieces.length === 0) return;
+      computeBoardDimensions();
+      buildBoardImageCanvas();
+      renderPieceCanvases();
+      renderTray();
+      drawBoard();
+    }
+
+    function initApp() {
+      els.boardCanvas.addEventListener('pointerdown', onBoardPointerDown);
+
+      els.btnPictures.addEventListener('click', () => {
+        playSelectTone();
+        openPictureModal();
+      });
+
+      els.btnClosePicModal.addEventListener('click', closePictureModal);
+      els.pictureModal.addEventListener('click', (e) => {
+        if (e.target === els.pictureModal) closePictureModal();
+      });
+      els.photoUploadInput.addEventListener('change', handlePhotoUpload);
+
+      // Direct one-tap size toggle: 4 -> 6 -> 8 -> 4
+      els.btnSize.addEventListener('click', () => {
+        const currentIdx = PIECE_SIZES.indexOf(state.pieceCount);
+        state.pieceCount = PIECE_SIZES[(currentIdx + 1) % PIECE_SIZES.length];
+        playSelectTone();
+        buildPuzzle();
+      });
+
+      // Toggle faint picture guide on the board
+      els.btnHint.addEventListener('click', () => {
+        state.hintEnabled = !state.hintEnabled;
+        els.btnHint.setAttribute('aria-pressed', String(state.hintEnabled));
+        els.btnHint.classList.toggle('active-toggle', state.hintEnabled);
+        els.hintBtnLabel.textContent = state.hintEnabled ? 'Hint: On' : 'Hint: Off';
+        playSelectTone();
+        drawBoard();
+      });
+
+      // Toggle sound effects
+      els.btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        els.btnSound.setAttribute('aria-pressed', String(state.soundEnabled));
+        els.btnSound.classList.toggle('active-toggle', state.soundEnabled);
+        els.soundIconOn.classList.toggle('hidden', !state.soundEnabled);
+        els.soundIconOff.classList.toggle('hidden', state.soundEnabled);
+        els.soundBtnLabel.textContent = state.soundEnabled ? 'Sound' : 'Muted';
+        if (state.soundEnabled) playSelectTone();
+      });
+
+      // Restart current puzzle
+      els.btnRestart.addEventListener('click', () => {
+        playSelectTone();
+        buildPuzzle();
+      });
+
+      // Completion banner actions
+      els.btnPlayAgain.addEventListener('click', () => {
+        playSelectTone();
+        buildPuzzle();
+      });
+
+      els.btnNextPicture.addEventListener('click', () => {
+        playSelectTone();
+        state.currentPictureIndex = (state.currentPictureIndex + 1) % state.pictures.length;
+        buildPuzzle();
+      });
+
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(handleResize, 120);
+      });
+
+      window.addEventListener('orientationchange', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(handleResize, 220);
+      });
+
+      loadBankPictures();
+    }
+
+    window.addEventListener('load', initApp);
+  </script>
+</body>
+</html>
