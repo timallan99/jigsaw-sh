@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F4F1EA" />
   <title>Calm Jigsaw Puzzle</title>
 
   <!-- Tailwind CSS for responsive layout utilities -->
@@ -129,25 +131,125 @@
       color: #A43C27;
     }
 
+    /* Single-line responsive top control bar (scales smoothly down to portrait) */
+    .topbar-wrap {
+      flex-shrink: 0;
+      padding: 6px 8px 4px;
+    }
+
+    .topbar-bar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(4px, 1vw, 10px);
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 5px clamp(6px, 1.2vw, 12px);
+      box-shadow: 0 2px 8px rgba(34, 51, 68, 0.05);
+      min-width: 0;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .topbar-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--sage-soft);
+      color: var(--sage);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar-title {
+      display: none;
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: clamp(4px, 0.85vw, 8px);
+      min-width: 0;
+      flex-shrink: 1;
+    }
+
+    .topbar-bar .calm-btn {
+      min-height: 42px;
+      padding: 6px clamp(8px, 1.2vw, 12px);
+      gap: 6px;
+      border-radius: 13px;
+      font-size: clamp(0.82rem, 1.2vw, 0.94rem);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topbar-bar .calm-btn.icon-compact {
+      min-width: 42px;
+      padding-left: 9px;
+      padding-right: 9px;
+    }
+
+    .topbar-bar .calm-btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    /* Progressive label visibility so top bar ALWAYS stays on one line */
+    .lbl-sm,
+    .lbl-md,
+    .lbl-lg,
+    .lbl-xl,
+    .lbl-full-only {
+      display: none;
+    }
+
+    .lbl-short-data {
+      display: none;
+    }
+
     /* Direct 4 / 6 / 8 indicator pills inside the size toggle button */
     .size-pills {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       background: var(--surface-soft);
       padding: 3px;
-      border-radius: 10px;
+      border-radius: 9px;
     }
 
     .size-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 26px;
-      height: 26px;
-      padding: 0 6px;
-      border-radius: 7px;
-      font-size: 0.85rem;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      border-radius: 6px;
+      font-size: 0.82rem;
       font-weight: 800;
       color: var(--ink-muted);
       transition: background-color 0.16s ease, color 0.16s ease;
@@ -158,22 +260,118 @@
       color: #FFFFFF;
     }
 
+    /* Very narrow screens (phone portrait / narrow split view) */
+    @media (max-width: 520px) {
+      .topbar-logo {
+        display: none;
+      }
+      .topbar-bar {
+        padding: 4px 5px;
+        gap: 4px;
+        border-radius: 14px;
+      }
+      .topbar-controls {
+        gap: 4px;
+      }
+      .topbar-bar .calm-btn {
+        min-height: 38px;
+        min-width: 36px;
+        padding: 4px 6px;
+        border-radius: 11px;
+      }
+      .topbar-bar .calm-btn.icon-compact {
+        min-width: 36px;
+        padding-left: 6px;
+        padding-right: 6px;
+      }
+      .topbar-bar .calm-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+      .size-pills {
+        gap: 2px;
+        padding: 2px;
+      }
+      .size-pill {
+        min-width: 21px;
+        height: 22px;
+        padding: 0 4px;
+        font-size: 0.76rem;
+      }
+    }
+
+    /* Portrait tablets (iPad Mini 744px, iPad 768px-834px) */
+    @media (min-width: 640px) {
+      .topbar-wrap {
+        padding: 7px 10px 4px;
+      }
+      .lbl-sm {
+        display: inline;
+      }
+      .lbl-short-data {
+        display: inline;
+      }
+    }
+
+    @media (min-width: 720px) {
+      .lbl-md {
+        display: inline;
+      }
+      .topbar-bar .calm-btn {
+        min-height: 44px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .lbl-lg {
+        display: inline;
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .topbar-wrap {
+        padding: 8px 14px 6px;
+      }
+      .topbar-logo {
+        width: 38px;
+        height: 38px;
+      }
+      .topbar-title {
+        display: block;
+      }
+      .lbl-xl {
+        display: inline;
+      }
+      .topbar-bar .calm-btn {
+        min-height: 46px;
+      }
+    }
+
+    @media (min-width: 1220px) {
+      .lbl-short-data {
+        display: none;
+      }
+      .lbl-full-only {
+        display: inline;
+      }
+    }
+
     /* Workspace adapts cleanly between iPad landscape (side-by-side) and portrait (stacked) */
     .workspace {
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding: 10px 14px 14px;
+      gap: 10px;
+      padding: 6px 10px 10px;
       overflow: hidden;
     }
 
     @media (min-width: 820px) and (orientation: landscape), (min-width: 960px) {
       .workspace {
         flex-direction: row;
-        gap: 16px;
-        padding: 12px 18px 18px;
+        gap: 14px;
+        padding: 8px 14px 14px;
       }
     }
 
@@ -343,14 +541,23 @@
     #progressBadge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      gap: 4px;
+      padding: 5px 10px;
       border-radius: 999px;
       background: var(--sage-soft);
       color: #1D594B;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: clamp(0.8rem, 1.2vw, 0.9rem);
+      line-height: 1.1;
+      white-space: nowrap;
       transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    @media (min-width: 1080px) {
+      #progressBadge {
+        margin-top: 2px;
+        padding: 3px 10px;
+      }
     }
 
     #progressBadge.badge-pop {
@@ -604,46 +811,42 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top calm control bar -->
-    <header class="flex-shrink-0 px-3 sm:px-5 pt-2.5 pb-1.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-white/85 border-2 border-[#D9D2C3] rounded-2xl px-3 py-2 shadow-sm">
-        <!-- App title & progress -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-[#E2F1EC] text-[#2E7D6B] flex items-center justify-center flex-shrink-0" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+    <!-- Top calm single-line control bar -->
+    <header class="topbar-wrap">
+      <div class="topbar-bar">
+        <!-- App icon & compact progress -->
+        <div class="topbar-brand">
+          <div class="topbar-logo" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
               <path d="M19.5 11h-1V7.5A2.5 2.5 0 0 0 16 5h-3.5V4a2 2 0 1 0-4 0v1H5a2.5 2.5 0 0 0-2.5 2.5V11h1a2 2 0 1 1 0 4h-1v3.5A2.5 2.5 0 0 0 5 21h3.5v-1a2 2 0 1 1 4 0v1H16a2.5 2.5 0 0 0 2.5-2.5V15h1a2 2 0 1 0 0-4Z"/>
             </svg>
           </div>
-          <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-extrabold text-[#223344] truncate leading-tight">
-              Calm Jigsaw
-            </h1>
-            <div class="mt-0.5 flex items-center gap-2">
-              <span id="progressBadge">0 of 4 placed</span>
-            </div>
+          <div class="topbar-title-wrap">
+            <h1 class="topbar-title">Calm Jigsaw</h1>
+            <span id="progressBadge" aria-live="polite">0/4</span>
           </div>
         </div>
 
-        <!-- Primary action buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnPictures" type="button" class="calm-btn" aria-label="Choose a picture">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <!-- Primary action buttons (always one line) -->
+        <div class="topbar-controls">
+          <button id="btnPictures" type="button" class="calm-btn" aria-label="Choose a picture" title="Choose a picture">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="3"/>
               <circle cx="8.5" cy="8.5" r="1.5"/>
               <path d="m21 15-5-5L5 21"/>
             </svg>
-            <span>Pictures</span>
+            <span class="lbl-sm">Pictures</span>
           </button>
 
           <!-- Direct one-tap size toggle: 4 -> 6 -> 8 -->
-          <button id="btnSize" type="button" class="calm-btn" aria-label="Toggle number of pieces between 4, 6, and 8">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="btnSize" type="button" class="calm-btn" aria-label="Toggle number of pieces between 4, 6, and 8" title="Change number of pieces">
+            <svg class="lbl-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1.5"/>
               <rect x="14" y="3" width="7" height="7" rx="1.5"/>
               <rect x="3" y="14" width="7" height="7" rx="1.5"/>
               <rect x="14" y="14" width="7" height="7" rx="1.5"/>
             </svg>
-            <span>Pieces</span>
+            <span class="lbl-lg">Pieces</span>
             <span class="size-pills" aria-hidden="true">
               <span class="size-pill active-step" data-step="4">4</span>
               <span class="size-pill" data-step="6">6</span>
@@ -651,45 +854,68 @@
             </span>
           </button>
 
-          <button id="btnHint" type="button" class="calm-btn active-toggle" aria-pressed="true" aria-label="Toggle picture hint">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="btnHint" type="button" class="calm-btn active-toggle" aria-pressed="true" aria-label="Toggle picture hint" title="Toggle picture hint">
+            <svg id="hintIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
               <circle cx="12" cy="12" r="3"/>
             </svg>
-            <span id="hintBtnLabel">Hint: On</span>
+            <svg id="hintIconOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+              <path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+              <line x1="2" y1="2" x2="22" y2="22"/>
+            </svg>
+            <span class="lbl-md">Hint<span id="hintStateSuffix" class="lbl-xl">: On</span></span>
           </button>
 
-          <button id="btnSound" type="button" class="calm-btn active-toggle" aria-pressed="true" aria-label="Toggle sound effects">
-            <svg id="soundIconOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="btnSound" type="button" class="calm-btn active-toggle icon-compact" aria-pressed="true" aria-label="Toggle sound effects" title="Toggle sound">
+            <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
               <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
             </svg>
-            <svg id="soundIconOff" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
               <line x1="23" y1="9" x2="17" y2="15"/>
               <line x1="17" y1="9" x2="23" y2="15"/>
             </svg>
-            <span id="soundBtnLabel">Sound</span>
+            <span id="soundBtnLabel" class="lbl-lg">Sound</span>
           </button>
 
-          <button id="btnRestart" type="button" class="calm-btn" aria-label="Restart current puzzle">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="btnRestart" type="button" class="calm-btn icon-compact" aria-label="Restart current puzzle" title="Restart puzzle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
               <path d="M3 3v5h5"/>
             </svg>
-            <span class="hidden md:inline">Restart</span>
+            <span class="lbl-xl">Restart</span>
           </button>
 
           <!-- Clinician Objective Session Data button -->
-          <button id="btnSessionData" type="button" class="calm-btn" aria-label="Open objective session data">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="btnSessionData" type="button" class="calm-btn" aria-label="Open objective session data" title="Session Data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="8" y="2" width="8" height="4" rx="1"/>
               <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
               <path d="M9 12h6"/>
               <path d="M9 16h6"/>
             </svg>
-            <span>Session Data</span>
+            <span class="lbl-short-data">Data</span>
+            <span class="lbl-full-only">Session Data</span>
+          </button>
+
+          <!-- Fullscreen toggle (auto-hidden on browsers without Fullscreen API or standalone Home Screen apps) -->
+          <button id="btnFullscreen" type="button" class="calm-btn icon-compact hidden" aria-pressed="false" aria-label="Toggle full screen" title="Full Screen">
+            <svg id="fsIconEnter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"/>
+              <polyline points="9 21 3 21 3 15"/>
+              <line x1="21" y1="3" x2="14" y2="10"/>
+              <line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+            <svg id="fsIconExit" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 14 10 14 10 20"/>
+              <polyline points="20 10 14 10 14 4"/>
+              <line x1="14" y1="10" x2="21" y2="3"/>
+              <line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
           </button>
         </div>
       </div>
@@ -1402,7 +1628,12 @@
       btnPictures: document.getElementById('btnPictures'),
       btnSize: document.getElementById('btnSize'),
       btnHint: document.getElementById('btnHint'),
-      hintBtnLabel: document.getElementById('hintBtnLabel'),
+      hintIconOn: document.getElementById('hintIconOn'),
+      hintIconOff: document.getElementById('hintIconOff'),
+      hintStateSuffix: document.getElementById('hintStateSuffix'),
+      btnFullscreen: document.getElementById('btnFullscreen'),
+      fsIconEnter: document.getElementById('fsIconEnter'),
+      fsIconExit: document.getElementById('fsIconExit'),
       btnSound: document.getElementById('btnSound'),
       soundBtnLabel: document.getElementById('soundBtnLabel'),
       soundIconOn: document.getElementById('soundIconOn'),
@@ -1796,8 +2027,8 @@
        ========================================================================= */
     function computeBoardDimensions() {
       const wrapRect = els.boardStageWrap.getBoundingClientRect();
-      const availW = Math.max(240, wrapRect.width - 16);
-      const availH = Math.max(190, wrapRect.height - 16);
+      const availW = Math.max(240, wrapRect.width - 8);
+      const availH = Math.max(190, wrapRect.height - 8);
 
       const pic = state.pictures[state.currentPictureIndex];
       let targetRatio = 4 / 3;
@@ -1898,7 +2129,10 @@
     function updateProgressBadge(pop) {
       const placed = state.pieces.filter((p) => p.placed).length;
       const total = state.pieces.length;
-      els.progressBadge.textContent = `${placed} of ${total} placed`;
+      els.progressBadge.textContent = window.innerWidth >= 1080
+        ? `${placed} of ${total} placed`
+        : `${placed}/${total}`;
+      els.progressBadge.setAttribute('aria-label', `${placed} of ${total} pieces placed`);
       if (pop) {
         els.progressBadge.classList.remove('badge-pop');
         void els.progressBadge.offsetWidth;
@@ -3083,12 +3317,126 @@
     }
 
     /* =========================================================================
+       FULLSCREEN MANAGEMENT (AUTO ON FIRST GESTURE + MANUAL TOGGLE)
+       ========================================================================= */
+    const fsState = {
+      autoAttemptedOnClick: false,
+      userExited: false
+    };
+
+    function isStandaloneMode() {
+      return Boolean(
+        window.navigator.standalone ||
+        (window.matchMedia && (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches
+        ))
+      );
+    }
+
+    function supportsFullscreenApi() {
+      const el = document.documentElement;
+      const hasMethod = Boolean(el.requestFullscreen || el.webkitRequestFullscreen);
+      const enabled = document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+      return hasMethod && enabled && !isStandaloneMode();
+    }
+
+    function isFullscreenActive() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function syncFullscreenButtonUI() {
+      if (!els.btnFullscreen) return;
+      const supported = supportsFullscreenApi();
+      els.btnFullscreen.classList.toggle('hidden', !supported);
+      if (!supported) return;
+
+      const active = isFullscreenActive();
+      els.btnFullscreen.setAttribute('aria-pressed', String(active));
+      els.btnFullscreen.setAttribute('aria-label', active ? 'Exit full screen' : 'Enter full screen');
+      els.btnFullscreen.classList.toggle('active-toggle', active);
+      els.fsIconEnter.classList.toggle('hidden', active);
+      els.fsIconExit.classList.toggle('hidden', !active);
+    }
+
+    async function requestAppFullscreen() {
+      if (!supportsFullscreenApi() || isFullscreenActive()) return false;
+      const el = document.documentElement;
+      try {
+        if (el.requestFullscreen) {
+          try {
+            await el.requestFullscreen({ navigationUI: 'hide' });
+          } catch (optErr) {
+            await el.requestFullscreen();
+          }
+          return true;
+        }
+        if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+          return true;
+        }
+      } catch (err) {
+        return false;
+      }
+      return false;
+    }
+
+    async function exitAppFullscreen() {
+      try {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (err) {
+        // Ignore gracefully
+      }
+    }
+
+    function setupAutoFullscreen() {
+      syncFullscreenButtonUI();
+      if (!supportsFullscreenApi()) return;
+
+      // Attempt immediately on load (works in kiosk/embedded environments; silently skipped by standard browsers)
+      requestAppFullscreen().then(() => syncFullscreenButtonUI());
+
+      // Standard browsers require a user gesture: enter fullscreen automatically on the very first interaction
+      const onFirstGesture = (e) => {
+        if (fsState.userExited || isFullscreenActive()) {
+          cleanupAutoFs();
+          return;
+        }
+        // Do not fight the user if their first tap is directly on the fullscreen button itself
+        if (els.btnFullscreen && els.btnFullscreen.contains(e.target)) {
+          cleanupAutoFs();
+          return;
+        }
+        requestAppFullscreen().then((ok) => {
+          syncFullscreenButtonUI();
+          if (ok || isFullscreenActive() || e.type === 'click') {
+            fsState.autoAttemptedOnClick = true;
+            cleanupAutoFs();
+          }
+        });
+      };
+
+      const cleanupAutoFs = () => {
+        document.removeEventListener('pointerdown', onFirstGesture, true);
+        document.removeEventListener('click', onFirstGesture, true);
+      };
+
+      document.addEventListener('pointerdown', onFirstGesture, true);
+      document.addEventListener('click', onFirstGesture, true);
+    }
+
+    /* =========================================================================
        EVENT WIRING & RESIZE HANDLING
        ========================================================================= */
     let resizeTimer = null;
 
     function handleResize() {
       if (state.pictures.length === 0 || state.pieces.length === 0) return;
+      updateProgressBadge(false);
       computeBoardDimensions();
       buildBoardImageCanvas();
       renderPieceCanvases();
@@ -3159,10 +3507,35 @@
         state.hintEnabled = !state.hintEnabled;
         els.btnHint.setAttribute('aria-pressed', String(state.hintEnabled));
         els.btnHint.classList.toggle('active-toggle', state.hintEnabled);
-        els.hintBtnLabel.textContent = state.hintEnabled ? 'Hint: On' : 'Hint: Off';
+        els.hintIconOn.classList.toggle('hidden', !state.hintEnabled);
+        els.hintIconOff.classList.toggle('hidden', state.hintEnabled);
+        els.hintStateSuffix.textContent = state.hintEnabled ? ': On' : ': Off';
         playSelectTone();
         drawBoard();
       });
+
+      els.btnFullscreen.addEventListener('click', async () => {
+        playSelectTone();
+        if (isFullscreenActive()) {
+          fsState.userExited = true;
+          await exitAppFullscreen();
+        } else {
+          fsState.userExited = false;
+          await requestAppFullscreen();
+        }
+        syncFullscreenButtonUI();
+      });
+
+      const onFullscreenChange = () => {
+        if (!isFullscreenActive() && fsState.autoAttemptedOnClick) {
+          fsState.userExited = true;
+        }
+        syncFullscreenButtonUI();
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(handleResize, 120);
+      };
+      document.addEventListener('fullscreenchange', onFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 
       els.btnSound.addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
@@ -3200,6 +3573,7 @@
         resizeTimer = setTimeout(handleResize, 220);
       });
 
+      setupAutoFullscreen();
       loadBankPictures();
     }
 
