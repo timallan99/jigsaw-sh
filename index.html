@@ -3327,11 +3327,12 @@
     function isStandaloneMode() {
       return Boolean(
         window.navigator.standalone ||
-        (window.matchMedia && (
-          window.matchMedia('(display-mode: standalone)').matches ||
-          window.matchMedia('(display-mode: fullscreen)').matches
-        ))
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
       );
+    }
+
+    function isFullscreenActive() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     }
 
     function supportsFullscreenApi() {
@@ -3341,19 +3342,16 @@
       return hasMethod && enabled && !isStandaloneMode();
     }
 
-    function isFullscreenActive() {
-      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    }
-
     function syncFullscreenButtonUI() {
       if (!els.btnFullscreen) return;
-      const supported = supportsFullscreenApi();
-      els.btnFullscreen.classList.toggle('hidden', !supported);
-      if (!supported) return;
-
       const active = isFullscreenActive();
+      const showButton = active || supportsFullscreenApi();
+      els.btnFullscreen.classList.toggle('hidden', !showButton);
+      if (!showButton) return;
+
       els.btnFullscreen.setAttribute('aria-pressed', String(active));
       els.btnFullscreen.setAttribute('aria-label', active ? 'Exit full screen' : 'Enter full screen');
+      els.btnFullscreen.setAttribute('title', active ? 'Exit Full Screen' : 'Full Screen');
       els.btnFullscreen.classList.toggle('active-toggle', active);
       els.fsIconEnter.classList.toggle('hidden', active);
       els.fsIconExit.classList.toggle('hidden', !active);
@@ -3527,7 +3525,7 @@
       });
 
       const onFullscreenChange = () => {
-        if (!isFullscreenActive() && fsState.autoAttemptedOnClick) {
+        if (!isFullscreenActive()) {
           fsState.userExited = true;
         }
         syncFullscreenButtonUI();
